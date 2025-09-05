@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Stopwatch</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Stopwatch</h1>
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00</div>
+    <div class="buttons">
+      <button class="start" id="startBtn">Start</button>
+      <button class="lap" id="lapBtn" disabled>Lap</button>
+      <button class="reset" id="resetBtn" disabled>Reset</button>
+    </div>
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let timer;
+    let isRunning = false;
+    let startTime;
+    let elapsed = 0;
+    let lapCount = 0;
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const laps = document.getElementById('laps');
+
+    function formatTime(time) {
+      const ms = Math.floor((time % 1000) / 10);
+      const sec = Math.floor(time / 1000) % 60;
+      const min = Math.floor(time / (1000 * 60));
+      return (
+        `${String(min).padStart(2, '0')}:` +
+        `${String(sec).padStart(2, '0')}:` +
+        `${String(ms).padStart(2, '0')}`
+      );
+    }
+
+    function updateDisplay() {
+      const time = Date.now() - startTime + elapsed;
+      display.textContent = formatTime(time);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (!isRunning) {
+        startTime = Date.now();
+        timer = setInterval(updateDisplay, 10);
+        isRunning = true;
+        startBtn.textContent = 'Pause';
+        lapBtn.disabled = false;
+        resetBtn.disabled = false;
+      } else {
+        clearInterval(timer);
+        elapsed += Date.now() - startTime;
+        isRunning = false;
+        startBtn.textContent = 'Start';
+      }
+    });
+
+    lapBtn.addEventListener('click', () => {
+      if (isRunning) {
+        lapCount++;
+        const currentTime = Date.now() - startTime + elapsed;
+        const li = document.createElement('li');
+        li.textContent = `Lap ${lapCount}: ${formatTime(currentTime)}`;
+        laps.appendChild(li);
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timer);
+      isRunning = false;
+      elapsed = 0;
+      lapCount = 0;
+      display.textContent = '00:00:00';
+      laps.innerHTML = '';
+      startBtn.textContent = 'Start';
+      lapBtn.disabled = true;
+      resetBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
